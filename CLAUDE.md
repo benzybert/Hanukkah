@@ -88,10 +88,11 @@ python3 tools/check.py      # מצלם ב-390px וב-1280px ומדפיס שגי�
 
 ## פרסום וקוד ה-QR
 
-- האתר מפורסם כ-artifact ב-claude.ai: https://claude.ai/artifact/LYUoecY5eeTRP4q73fbG7r
-- קוד ה-QR בכל החומרים המודפסים מוביל לכתובת הזו. ב-Canva זה ה-asset `MAHc-McdaCA`.
-- **ה-artifact עדיין פרטי.** כדי שהאורחים יוכלו לסרוק, צריך לשתף אותו ב-claude.ai כ"כל מי שיש לו קישור".
-- אם מעבירים את האתר לאחסון אחר (Netlify, Vercel, GitHub Pages), צריך לייצר QR חדש ולהחליף אותו בכל שלושת עיצובי ה-Canva. מומלץ לבדוק שהקוד נסרק, למשל עם `cv2.wechat_qrcode_WeChatQRCode`.
+- **הכתובת הציבורית:** https://hanukkah-tea.vercel.app (פרויקט Vercel בשם `hanukkah-tea`). פורס דרך ה-API של Vercel, עם הקבצים `site/index.html`, `site/countries-110m.json` ו-`site/qr.png`.
+- `site/qr.png` הוא קוד QR לכתובת הזו (נוצר עם segno ונבדק שנסרק). ב-Canva הוא ה-asset `MAHdJQ74FT4`.
+- האתר מפורסם גם כ-artifact ב-claude.ai: https://claude.ai/artifact/LYUoecY5eeTRP4q73fbG7r. **ה-artifact עדיין פרטי.**
+- ה-QR הישן, ה-asset `MAHc-McdaCA`, מוביל ל-artifact. הוא עדיין מופיע בשלושת עיצובי ה-Canva הישנים, וצריך להחליף אותו ב-`MAHdJQ74FT4`.
+- כל שינוי באתר צריך פריסה מחדש גם ל-Vercel וגם ל-artifact.
 
 ## עיצובי Canva (להדפסה)
 
@@ -102,6 +103,13 @@ python3 tools/check.py      # מצלם ב-390px וב-1280px ומדפיס שגי�
 | חוברת, 12 עמודים | `DAHc96qBqTI` | https://www.canva.com/d/m19UY5OWNWeCtE6 |
 | דף A4 נקי (שלושת התה, בצבע) | `DAHdEB8Jgno` | https://www.canva.com/d/jQDl34IVQMcSjor |
 | דף A4 מלא (כל הסקשנים, שחור לבן) | `DAHdEK0qS38` | https://www.canva.com/d/LiDz_-aBqKJA4UF |
+| **שני דפי A4, שחור לבן, ששת התה (העדכני)** | `DAHdJUAn3o0` | https://www.canva.com/d/TWYwTaqlu26ec41 |
+
+- **העיצוב העדכני (`DAHdJUAn3o0`)** הוא עותק של הדף המלא, עם תמונות החנוכייה והקומקום של בן.
+  - **עמוד 1:** תה 1 עד 3, שמונת המרכיבים, תה 101, תערובת משלי ופרופיל הטעמים.
+  - **עמוד 2:** תה 4 עד 6, ששת התה במילה אחת, איך טועמים, שאלות לשולחן ומה לחפש בפעם הבאה.
+  - **בשני העמודים:** ה-QR החדש, הציטוט והקרדיט.
+- שלושת העיצובים הישנים עדיין מתארים את שלושת התה הקודמים.
 
 - **עמודי החוברת:**
   1. שער
@@ -136,4 +144,4 @@ python3 tools/check.py      # מצלם ב-390px וב-1280px ומדפיס שגי�
 
 - להפוך את התיבה "פרופיל הטעמים שלי" בדפים המודפסים לרשמי טעימה לכל תה, כמו היומן באתר: צבע, ניחוח, גוף, עפיצות וסיומת.
 - להכהות את שורת התכנית בדף השחור לבן.
-- לשתף את ה-artifact לציבור, או להעביר את האתר לאחסון אחר ולעדכן את ה-QR.
+- להחליף את ה-QR ואת שלושת התה בעיצובי ה-Canva הישנים, או להסתפק בעיצוב העדכני `DAHdJUAn3o0`.
