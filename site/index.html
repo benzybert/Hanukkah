@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ערב תה בחנוכה</title>
-<meta name="claude:search" content="A Hebrew companion site for a Hanukkah tea-tasting evening with six teas. Guests light a hanukkiah of tea glasses, draw conversation cards, read the story and brewing settings of each tea, keep a tasting journal with flavour radar charts, spin an ingredient globe and build their own blend on a wheel. Dark cobalt night with amber candlelight.">
+<meta name="claude:search" content="A Hebrew companion site for a Hanukkah tea-tasting evening with six teas. The teas go from dark to light: three black teas first, then green, then two caffeine-free infusions. Each tea has its own page with its story, brewing settings and a tasting journal with a flavour radar chart. Guests also draw conversation cards, spin an ingredient globe and build their own blend on a wheel. Dark cobalt night with amber candlelight.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&family=Suez+One&display=swap">
 <style>
 /* VOICE: a festive, warm candle-lit evening among friends; playful but tidy.
-   IDEA: a hanukkiah made of tea glasses — every section is one more light.
-   PICTURE: nine tea glasses on a brass bar; tap a glass to light it.
+   IDEA: from darkness to light — the evening moves from black tea to light infusions.
+   PICTURE: six tea glasses on a strip that grows lighter; tap a glass to open its page.
    COLOUR and TYPE: cobalt night ground, tea-amber light, hibiscus accent; Suez One + Assistant.
    LAYOUT: one calm column on phones, sticky chip nav, full-width bands. */
 :root{color-scheme:dark;--bg:#0f1d57;--bg2:#13246b;--card:#1b2f80;--card2:#22398f;--ink:#f8f2e7;--mut:#c9cfea;--gold:#f2ae3a;--red:#e8506f;--mint:#9cc95a;--line:rgba(255,255,255,.15)}
@@ -35,56 +35,36 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <body>
 
 <style>
-.hero{background:radial-gradient(120% 90% at 50% 100%,#2a3f9a 0%,var(--bg) 62%);padding-bottom:20px}
+.hero{background:radial-gradient(120% 90% at 50% 100%,#2a3f9a 0%,var(--bg) 62%);padding-bottom:24px}
 .hero .wrap{display:grid;gap:12px;text-align:center}
 .hero h1{font-size:clamp(44px,11vw,84px);color:var(--ink)}
 .hero h1 span{color:var(--gold)}
 .hero .sub{font-size:clamp(18px,3.4vw,22px);color:var(--mut)}
-.menorah{width:100%;max-width:640px;margin:8px auto 0;aspect-ratio:360/230}
-.menorah svg{width:100%;height:100%;overflow:visible}
-.glass{cursor:pointer;outline:none}.glass:focus-visible .glow{opacity:.35}
-.glass .fl{opacity:0;transform-origin:center bottom;transform-box:fill-box;transition:opacity .35s}
-.glass.lit .fl{opacity:1;animation:flick 1.6s ease-in-out infinite alternate}
-.glass .glow{opacity:0;transition:opacity .4s}.glass.lit .glow{opacity:.55}
-@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.08) rotate(2deg)}100%{transform:scale(1.04,.95) rotate(-1deg)}}
-.count{font-weight:800;color:var(--gold);min-height:1.6em}
+.flight{list-style:none;margin:14px auto 0;padding:16px 8px 12px;width:100%;max-width:720px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;border-radius:26px;background:linear-gradient(to left,#060c2c 0%,#1a2c7a 50%,rgba(242,174,58,.4) 100%);border:1px solid var(--line)}
+.flight a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);text-decoration:none;border-radius:16px;padding:4px 2px;min-height:44px}
+.flight a:hover{background:rgba(255,255,255,.07)}
+.flight a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.flight svg{width:clamp(38px,9vw,58px);height:auto;overflow:visible}
+.flight b{font-family:"Suez One",serif;font-weight:400;color:var(--gold);font-size:16px;line-height:1.2}
+.flight span{font-size:clamp(12px,2.8vw,15px);font-weight:700;line-height:1.2;text-wrap:balance}
+.flight-cap{display:flex;justify-content:space-between;width:100%;max-width:720px;margin:0 auto;padding:0 16px;font-size:14px;color:var(--mut)}
 </style>
 <header class="band hero">
   <div class="wrap">
     <h1>ערב תה <span>בחנוכה</span></h1>
-    <p class="sub">שמונה נרות, שישה תה, אור אחד</p>
-    <div class="menorah" id="menorah" role="group" aria-label="חנוכיית כוסות תה: הקישו על כוס כדי להדליק"></div>
-    <p class="count" id="count" aria-live="polite">הקישו על הכוסות כדי להדליק את החנוכייה</p>
+    <p class="sub">מהחושך אל האור: שישה תה, מהשחור ועד הקליל</p>
+    <ol class="flight" id="flight" aria-label="סדר הטעימה, מהחושך אל האור"></ol>
+    <div class="flight-cap" aria-hidden="true"><span>חושך · תה שחור</span><span>אור · בלי קפאין</span></div>
+    <p class="small">הקישו על כוס כדי לפתוח את הסיפור והיומן שלה</p>
   </div>
 </header>
 <script>
 {
-  const teas=["#c9c25a","#e0a64a","#f2a93a","#c98a4a","#c9a646","#7a4a2a","#9a7fd0","#d46a86","#f3d3da"];
-  const names=["למון גראס","ג'ינג'ר","פירות הדר","שקד","שמש","עשן אורן","לבנדר","ורד","ליצ'י"];
-  let s='<svg viewBox="0 0 360 230" aria-hidden="false"><defs><radialGradient id="fg" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffc443"/><stop offset="1" stop-color="#e8682a"/></radialGradient><radialGradient id="gl"><stop offset="0" stop-color="#ffc443" stop-opacity=".9"/><stop offset="1" stop-color="#ffc443" stop-opacity="0"/></radialGradient><linearGradient id="br" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4cf7a"/><stop offset="1" stop-color="#a8761f"/></linearGradient></defs>';
-  s+='<rect x="8" y="172" width="344" height="9" rx="4" fill="url(#br)"/><rect x="172" y="181" width="16" height="30" fill="url(#br)"/><path d="M140 222 Q180 200 220 222 Z" fill="url(#br)"/><rect x="168" y="150" width="24" height="22" rx="3" fill="url(#br)"/>';
-  for(let i=0;i<9;i++){
-    const cx=20+i*40,b=i===4?150:172,t=b-46;
-    s+=`<g class="glass${i===4?' lit':''}" data-i="${i}" tabindex="0" role="button" aria-label="כוס ${names[i]}">
-      <circle class="glow" cx="${cx}" cy="${t-12}" r="26" fill="url(#gl)"/>
-      <ellipse cx="${cx}" cy="${b}" rx="16" ry="3.5" fill="rgba(0,0,0,.25)"/>
-      <path d="M${cx-13} ${t} L${cx+13} ${t} L${cx+10} ${b} L${cx-10} ${b} Z" fill="rgba(255,255,255,.08)"/>
-      <path d="M${cx-11.6} ${b-31} L${cx+11.6} ${b-31} L${cx+10} ${b-1} L${cx-10} ${b-1} Z" fill="${teas[i]}"/>
-      <path d="M${cx-13} ${t} L${cx+13} ${t} L${cx+10} ${b} L${cx-10} ${b} Z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.4"/>
-      <path d="M${cx-8} ${t+5} L${cx-6.5} ${b-6}" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/>
-      <line x1="${cx}" y1="${t-2}" x2="${cx}" y2="${t-7}" stroke="#2a1a0a" stroke-width="1.5"/>
-      <path class="fl" d="M${cx} ${t-30} C${cx+8} ${t-19} ${cx+7} ${t-8} ${cx} ${t-6} C${cx-7} ${t-8} ${cx-8} ${t-19} ${cx} ${t-30} Z" fill="url(#fg)"/>
-      <rect x="${cx-20}" y="${t-34}" width="40" height="${b-t+38}" fill="transparent"/>
-    </g>`;
-  }
-  s+='</svg>';
-  const m=document.getElementById('menorah');m.innerHTML=s;
-  const cnt=document.getElementById('count');
-  const upd=()=>{const n=m.querySelectorAll('.glass.lit:not([data-i="4"])').length;
-    cnt.textContent=n===8?'חג אורים שמח! כל שמונת הנרות דולקים':n?`הדלקתם ${n} מתוך 8 נרות`:'הקישו על הכוסות כדי להדליק את החנוכייה';};
-  const tog=g=>{if(g.dataset.i==='4')return;g.classList.toggle('lit');upd();};
-  m.addEventListener('click',e=>{const g=e.target.closest('.glass');if(g)tog(g);});
-  m.addEventListener('keydown',e=>{const g=e.target.closest('.glass');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(g);}});
+  const F=[["blue","בלו מאונטיין","#3b1508"],["rus","8 פירות הדר","#6a2a10"],["lap","שיאו לפסנג","#8a4318"],["paris","פריז ביום","#c7a64a"],["herb","הרבוריסט 95","#e3c46c"],["queen","גן המלכה","#f4dfa6"]];
+  const cup=(c,i)=>`<svg viewBox="0 0 48 52" aria-hidden="true"><ellipse cx="24" cy="28" rx="23" ry="22" fill="#ffc443" opacity="${(i*.09).toFixed(2)}"/><path d="M9 14h30l-3 30a4 4 0 0 1-4 3.6H16a4 4 0 0 1-4-3.6z" fill="rgba(255,255,255,.08)"/><path d="M10.7 24h26.6l-2 19.6a3 3 0 0 1-3 2.7H15.7a3 3 0 0 1-3-2.7z" fill="${c}"/><path d="M9 14h30l-3 30a4 4 0 0 1-4 3.6H16a4 4 0 0 1-4-3.6z" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 18l1.4 22" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const fl=document.getElementById('flight');
+  fl.innerHTML=F.map(([k,n,c],i)=>`<li><a href="#journal" data-tea="${k}" aria-label="תה ${i+1}: ${n}. פתחו את הסיפור והיומן">${cup(c,i)}<b>${i+1}</b><span>${n}</span></a></li>`).join('');
+  fl.addEventListener('click',e=>{const a=e.target.closest('[data-tea]');if(a)document.dispatchEvent(new CustomEvent('opentea',{detail:a.dataset.tea}));});
 }
 </script>
 
@@ -111,113 +91,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 </style>
 <nav class="nav" aria-label="ניווט"><div class="scroll">
-  <a href="#cards">קלפי שיחה</a><a href="#t101">תה 101</a><a href="#process">מעלה לכוס</a><a href="#stories">הסיפור מאחורי התה</a><a href="#journal">יומן הטעימות שלי</a><a href="#globe">גלובוס המרכיבים</a><a href="#blend">גלגל התערובות</a>
+  <a href="#journal">שישה תה ויומן</a><a href="#cards">קלפי שיחה</a><a href="#t101">תה 101</a><a href="#process">מעלה לכוס</a><a href="#globe">גלובוס המרכיבים</a><a href="#blend">גלגל התערובות</a>
 </div></nav>
-
-<style>
-.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.cats .chip{display:inline-flex;align-items:center;gap:8px}
-.cats .chip i{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none}
-.cats .chip[aria-pressed=true] i{background:#2a1702}
-.deck{display:grid;justify-items:center;gap:16px;margin-top:20px}
-.pcard{width:min(100%,500px);min-height:250px;border-radius:24px;background:linear-gradient(160deg,#fbf3e2,#f1dcae);color:#2a1a0a;padding:22px 26px 24px;display:grid;grid-template-rows:auto 1fr auto;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35);border-top:12px solid var(--cc,#f2ae3a)}
-.pcard .k{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;color:#7a4e12}
-.pcard p{font-family:"Suez One",serif;font-size:clamp(22px,5vw,28px);line-height:1.3;margin:16px 0 10px;align-self:center}
-.pcard .hint{font-size:16px;color:#5a3a12;min-height:1.4em}
-.pcard .hint b{color:#2a1a0a}
-.pcard.flip{animation:flip .4s ease}
-@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(80deg)}100%{transform:rotateY(0)}}
-.deck .row{justify-content:center;margin-top:0}
-</style>
-<section class="band" id="cards" style="background:var(--bg2)"><div class="wrap">
-  <h2>קלפי שיחה</h2>
-  <p class="lead">בוחרים קטגוריה ושולפים קלף. מי שמחזיק את הכוס עונה ראשון, ואחריו כל מי שרוצה. אין תשובות נכונות, ומותר לדלג.</p>
-  <div class="cats" id="cats" role="group" aria-label="קטגוריות של קלפי השיחה"></div>
-  <div class="deck">
-    <div class="pcard" id="pcard" aria-live="polite"><div class="k"><span id="cardCat"></span><span id="cardNo"></span></div><p id="cardTxt"></p><span class="hint" id="cardHint"></span></div>
-    <div class="row"><button class="btn" id="nextCard">קלף חדש</button><button class="btn ghost" id="prevCard">לקלף הקודם</button></div>
-  </div>
-</div></section>
-
-<style>
-.facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:22px}
-.fact,.brew{background:var(--card);border-radius:20px;padding:20px 22px}
-.fact h3,.brew h3{color:var(--gold);font-size:21px;margin-bottom:6px}
-.fact .note{color:var(--mut);font-size:15px;margin-top:8px}
-.brew{margin-top:14px}
-.trow,.taxis{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:12px;align-items:center}
-.trow{margin:10px 0}
-.trow .nm{font-weight:700;line-height:1.25}.trow .nm small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
-.track{position:relative;height:26px;border-radius:999px;background:var(--bg2);direction:ltr}
-.track i{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--c)}
-.taxis div{position:relative;height:18px;direction:ltr;font-size:13px;color:var(--mut)}
-.taxis b{position:absolute;top:0;transform:translateX(-50%);font-weight:400}
-.taxis b:first-child{transform:none}.taxis b:last-child{transform:translateX(-100%)}
-@media(max-width:600px){.taxis b.m{display:none}}
-</style>
-<section class="band" id="t101"><div class="wrap">
-  <h2>תה 101</h2>
-  <p class="lead">חמש דקות קריאה, ואתם יודעים על תה יותר מרוב האנשים סביב השולחן.</p>
-  <div class="facts">
-    <div class="fact"><h3>צמח אחד, הרבה תה</h3><p>כל תה "אמיתי", לבן, ירוק, צהוב, אולונג, שחור או כהה, מגיע מאותו שיח: קמליה סיננסיס (<span lang="la" dir="ltr">Camellia sinensis</span>). ההבדל ביניהם הוא בעיקר במה שעושים לעלים אחרי הקטיף.</p><p class="note">תה הוא המשקה הנפוץ בעולם אחרי מים.</p></div>
-    <div class="fact"><h3>רגע, זה בכלל לא תה</h3><p>נענע, לואיזה, היביסקוס, קמומיל ורויבוס הם חליטות צמחים. הם לא מגיעים מהשיח של התה, ולרוב אין בהם קפאין.</p><p class="note">הפתעה: שניים מששת התה של הערב הם בכלל לא תה. הרבוריסט 95 הוא למון גראס, ג'ינג'ר וגזר, וגן המלכה הוא שקדים, תפוח וקינמון. בשניהם אין קפאין.</p></div>
-    <div class="fact"><h3>חמצון, כמו תפוח חתוך</h3><p>כשעלה נמעך, חומרים בתוכו פוגשים את החמצן והוא משחים, בדיוק כמו תפוח חתוך. ככל שהחמצון ארוך יותר, התה כהה ועמוק יותר. כדי לעצור אותו מחממים את העלים.</p><p class="note">תה שחור הוא לא "מותסס" אלא מחומצן. תסיסה אמיתית, של חיידקים ופטריות, יש רק בתה כהה כמו פּוּאֵר.</p></div>
-    <div class="fact"><h3>איפה הכול התחיל</h3><p>השיח גדל בר בדרום-מערב סין ובאזורים הסמוכים לה. לפי האגדה, לפני כ-5,000 שנה נפלו כמה עלים לסיר המים הרותחים של הקיסר שֶׁן-נוֹנְג, והוא אהב את הטעם.</p><p class="note">משם התה הגיע ליפן עם נזירים בודהיסטים, ובמאה ה-19 הבריטים התחילו לגדל אותו בהודו ובסרי לנקה.</p></div>
-    <div class="fact"><h3>שני זנים עיקריים</h3><p>הזן הסיני, עם עלים קטנים, גדל בסין וביפן ומחזיק מעמד בקור. הזן האסאמי, עם עלים גדולים, גדל באסאם שבהודו ונותן תה שחור חזק ומלטי.</p></div>
-    <div class="fact"><h3>כמה קפאין יש בכוס?</h3><p>בכוס תה שחור יש בערך 40 עד 50 מ"ג קפאין, כחצי מכוס קפה. בתה ירוק יש בדרך כלל פחות, ובחליטות צמחים כמעט אף פעם אין.</p></div>
-  </div>
-  <div class="brew">
-    <h3>כמה חם, וכמה זמן</h3>
-    <p class="small">נקודת התחלה בלבד. מים רותחים מדי על תה ירוק יוצאים מרים, וחליטה ארוכה מדי יוצאת עפיצה, עם התחושה המכווצת בפה.</p>
-    <div id="temps"></div>
-    <div class="taxis" aria-hidden="true"><span></span><div><b style="left:0">60°</b><b class="m" style="left:25%">70°</b><b style="left:50%">80°</b><b class="m" style="left:75%">90°</b><b style="left:100%">100°</b></div></div>
-  </div>
-</div></section>
-
-<style>
-.lanes{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}
-@media(min-width:860px){.lanes{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.lane{background:var(--card);border-radius:20px;padding:14px 6px 12px;text-align:center;display:flex;flex-direction:column;align-items:center}
-.lane .cup{width:62px;height:44px}
-.lane .ln{font-family:"Suez One",serif;font-size:20px;margin-top:4px}
-.lane .ox{font-size:13px;color:var(--mut);line-height:1.3;min-height:3.9em;padding:0 2px}
-.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;position:relative;width:100%}
-.steps::before{content:"";position:absolute;top:22px;bottom:30px;left:50%;border-left:2px dotted rgba(255,255,255,.25)}
-.st{position:relative;display:grid;justify-items:center;width:100%;min-height:58px;padding:4px 2px;border:0;border-radius:12px;background:transparent;font-size:13.5px;font-weight:600;line-height:1.2}
-.st svg,.gi svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;border-radius:50%;background:var(--bg2);color:var(--gold);transition:background .2s,color .2s}
-.st svg{width:28px;height:28px;padding:6px;box-sizing:content-box}
-.st:hover svg{box-shadow:0 0 0 2px var(--gold)}
-.st.on svg{background:var(--gold);color:#2a1702}.st.on span{color:var(--gold)}
-.lane .tn{margin-top:auto;padding-top:8px;font-size:12.5px;color:var(--gold);font-weight:700;line-height:1.3}
-.gloss{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:16px}
-.gi{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid transparent;text-align:start;font-size:15.5px;line-height:1.5;width:100%}
-.gi svg{width:44px;height:44px;padding:9px}
-.gi b{color:var(--gold);font-size:17px}
-.gi .w{display:block;font-size:13.5px;color:var(--mut);margin-top:4px}
-.gi.on{border-color:var(--gold)}
-</style>
-<section class="band" id="process" style="background:var(--bg2)"><div class="wrap">
-  <h2>שש דרכים שבהן עלה הופך לתה</h2>
-  <p class="lead">כל ששת הסוגים מתחילים מאותו עלה ירוק. הקישו על שלב כדי לראות מה קורה בו ובאילו סוגי תה הוא מופיע.</p>
-  <div class="lanes" id="lanes"></div>
-  <div class="gloss" id="gloss"></div>
-  <p class="small" style="margin-top:14px">זו תמונה מפושטת: כל מטע וכל אמן תה עושים את זה קצת אחרת.</p>
-</div></section>
-
-<style>
-.stories{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));margin-top:20px}
-.story{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:6px;border-top:6px solid var(--c)}
-.story .where{color:var(--gold);font-weight:600;font-size:15px}
-.story .fact{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
-.story .orig{font-size:14px;color:var(--mut);margin-top:-2px}
-.story .bw{font-size:14.5px;font-weight:700;color:var(--ink);background:var(--bg2);border-radius:12px;padding:6px 12px;align-self:flex-start}
-.story .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:#1a1205;font-family:"Suez One",serif;font-size:15px;margin-inline-end:8px;vertical-align:middle}
-</style>
-<section class="band" id="stories"><div class="wrap">
-  <h2>הסיפור מאחורי כל תה</h2>
-  <p class="lead">שישה תה, לפי סדר הטעימה: מהעדין אל החזק, ובסוף שתי חליטות בלי קפאין, לקינוח. לכל כוס יש סיפור, ובכל כרטיס כתוב גם כמה חם וכמה זמן.</p>
-  <div class="stories" id="storyList"></div>
-</div></section>
 
 <style>
 .sl{display:grid;grid-template-columns:7em minmax(0,1fr) 2em;align-items:center;gap:10px;margin:6px 0}
@@ -276,19 +151,27 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 .jl .sw0{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--s);vertical-align:middle;margin-inline-end:4px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .ins{background:rgba(242,174,58,.12);border-inline-start:4px solid var(--gold);padding:12px 16px;border-radius:12px;margin-top:12px;line-height:1.55}
 .ins b{color:var(--gold)}
+#jstory .story{margin-top:14px}
+.jnav{justify-content:space-between;margin-top:16px}
+.howd{margin-top:14px}
+.howd summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:44px;display:flex;align-items:center}
+.jtab .n{font-family:"Suez One",serif;font-weight:400}
 </style>
 <section class="band" id="journal" style="background:var(--bg2)"><div class="wrap">
-  <h2>יומן הטעימות שלי</h2>
-  <p class="lead">לכל כוס יש דף משלה: צבע, ניחוח, גוף, מרקם, עפיצות, סיומת, פרופיל טעם והערות. בסוף רואים את כל התה זה לצד זה, מגלים מה אהבתם ולמה, ומקבלים רעיון מה לחפש בפעם הבאה. הכול נשמר אצלכם בטלפון.</p>
+  <h2>שישה תה, יומן לכל אחד</h2>
+  <p class="lead">לכל תה יש דף משלו: הסיפור שלו, כמה חם וכמה זמן לחלוט, ויומן טעימה אישי. מתחילים בחושך, עם שלושה תה שחורים, ועוברים אל האור, עד שתי חליטות בלי קפאין. בסוף רואים את כל התה זה לצד זה ומגלים מה אהבתם. הכול נשמר אצלכם בטלפון.</p>
+  <details class="howd"><summary>איך טועמים כמו מקצוענים</summary>
   <ol class="how" aria-label="איך טועמים כמו מקצוענים">
     <li><b><span>1</span>מסתכלים</b>צבע החליטה והצלילות. צבע כהה לא אומר בהכרח תה חזק.</li>
     <li><b><span>2</span>מריחים</b>קודם את העלים היבשים, ואז את הכוס החמה. רוב מה שאנחנו קוראים לו "טעם" הוא בעצם ריח.</li>
     <li><b><span>3</span>לוגמים עם אוויר</b>שואבים לגימה קטנה ברעש, כדי שהתה יתפזר על כל הלשון. בטעימות מקצועיות זה לגמרי מנומס.</li>
     <li><b><span>4</span>מחזיקים בפה</b>האם התה קליל או מלא? חלק או קטיפתי? ויש עפיצות, התחושה המכווצת בצד הלחיים?</li>
     <li><b><span>5</span>בולעים ומחכים</b>מה נשאר בפה אחרי כמה שניות? ככל שהטעם נשאר יותר זמן, הסיומת ארוכה יותר.</li>
-  </ol>
+  </ol></details>
   <div class="jtabs" id="jtabs" role="tablist" aria-label="בחרו תה"></div>
-  <div class="tj" id="jpanel" role="tabpanel">
+  <div id="jpanel" role="tabpanel">
+  <div id="jstory"></div>
+  <div class="tj">
     <div class="tjc" id="jcardA">
       <h3>פרופיל הטעם</h3>
       <p class="small">הקישו על הגרף או הזיזו את המחוונים: 0 זה בכלל לא, 5 זה מאוד.</p>
@@ -299,7 +182,9 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
     </div>
     <div class="tjc" id="jform"></div>
   </div>
-  <div class="tjc" style="margin-top:16px">
+  <div class="row jnav"><button class="btn ghost" id="jprev"></button><button class="btn" id="jnext"></button></div>
+  </div>
+  <div class="tjc" id="jsum" style="margin-top:16px">
     <h3>כל התה שלי, זה לצד זה</h3>
     <div class="cmp">
       <div><div class="jr sm"><svg id="jcmp" viewBox="0 0 400 400" role="img" aria-label="השוואת פרופילי הטעם של כל התה שרשמתם"></svg></div><div class="legend" id="jcmpLeg"></div></div>
@@ -308,6 +193,109 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
     <div class="row"><button class="btn" id="jcopy">העתיקו את היומן</button><button class="btn ghost" id="jclear">ניקוי הדף של התה הזה</button><span class="small" id="jmsg" aria-live="polite"></span></div>
   </div>
 </div></section>
+
+<style>
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.cats .chip{display:inline-flex;align-items:center;gap:8px}
+.cats .chip i{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none}
+.cats .chip[aria-pressed=true] i{background:#2a1702}
+.deck{display:grid;justify-items:center;gap:16px;margin-top:20px}
+.pcard{width:min(100%,500px);min-height:250px;border-radius:24px;background:linear-gradient(160deg,#fbf3e2,#f1dcae);color:#2a1a0a;padding:22px 26px 24px;display:grid;grid-template-rows:auto 1fr auto;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35);border-top:12px solid var(--cc,#f2ae3a)}
+.pcard .k{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;color:#7a4e12}
+.pcard p{font-family:"Suez One",serif;font-size:clamp(22px,5vw,28px);line-height:1.3;margin:16px 0 10px;align-self:center}
+.pcard .hint{font-size:16px;color:#5a3a12;min-height:1.4em}
+.pcard .hint b{color:#2a1a0a}
+.pcard.flip{animation:flip .4s ease}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(80deg)}100%{transform:rotateY(0)}}
+.deck .row{justify-content:center;margin-top:0}
+</style>
+<section class="band" id="cards"><div class="wrap">
+  <h2>קלפי שיחה</h2>
+  <p class="lead">בוחרים קטגוריה ושולפים קלף. מי שמחזיק את הכוס עונה ראשון, ואחריו כל מי שרוצה. אין תשובות נכונות, ומותר לדלג.</p>
+  <div class="cats" id="cats" role="group" aria-label="קטגוריות של קלפי השיחה"></div>
+  <div class="deck">
+    <div class="pcard" id="pcard" aria-live="polite"><div class="k"><span id="cardCat"></span><span id="cardNo"></span></div><p id="cardTxt"></p><span class="hint" id="cardHint"></span></div>
+    <div class="row"><button class="btn" id="nextCard">קלף חדש</button><button class="btn ghost" id="prevCard">לקלף הקודם</button></div>
+  </div>
+</div></section>
+
+<style>
+.facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:22px}
+.fact,.brew{background:var(--card);border-radius:20px;padding:20px 22px}
+.fact h3,.brew h3{color:var(--gold);font-size:21px;margin-bottom:6px}
+.fact .note{color:var(--mut);font-size:15px;margin-top:8px}
+.brew{margin-top:14px}
+.trow,.taxis{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:12px;align-items:center}
+.trow{margin:10px 0}
+.trow .nm{font-weight:700;line-height:1.25}.trow .nm small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.track{position:relative;height:26px;border-radius:999px;background:var(--bg2);direction:ltr}
+.track i{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--c)}
+.taxis div{position:relative;height:18px;direction:ltr;font-size:13px;color:var(--mut)}
+.taxis b{position:absolute;top:0;transform:translateX(-50%);font-weight:400}
+.taxis b:first-child{transform:none}.taxis b:last-child{transform:translateX(-100%)}
+@media(max-width:600px){.taxis b.m{display:none}}
+</style>
+<section class="band" id="t101" style="background:var(--bg2)"><div class="wrap">
+  <h2>תה 101</h2>
+  <p class="lead">חמש דקות קריאה, ואתם יודעים על תה יותר מרוב האנשים סביב השולחן.</p>
+  <div class="facts">
+    <div class="fact"><h3>צמח אחד, הרבה תה</h3><p>כל תה "אמיתי", לבן, ירוק, צהוב, אולונג, שחור או כהה, מגיע מאותו שיח: קמליה סיננסיס (<span lang="la" dir="ltr">Camellia sinensis</span>). ההבדל ביניהם הוא בעיקר במה שעושים לעלים אחרי הקטיף.</p><p class="note">תה הוא המשקה הנפוץ בעולם אחרי מים.</p></div>
+    <div class="fact"><h3>רגע, זה בכלל לא תה</h3><p>נענע, לואיזה, היביסקוס, קמומיל ורויבוס הם חליטות צמחים. הם לא מגיעים מהשיח של התה, ולרוב אין בהם קפאין.</p><p class="note">הפתעה: שניים מששת התה של הערב הם בכלל לא תה. הרבוריסט 95 הוא למון גראס, ג'ינג'ר וגזר, וגן המלכה הוא שקדים, תפוח וקינמון. בשניהם אין קפאין.</p></div>
+    <div class="fact"><h3>חמצון, כמו תפוח חתוך</h3><p>כשעלה נמעך, חומרים בתוכו פוגשים את החמצן והוא משחים, בדיוק כמו תפוח חתוך. ככל שהחמצון ארוך יותר, התה כהה ועמוק יותר. כדי לעצור אותו מחממים את העלים.</p><p class="note">תה שחור הוא לא "מותסס" אלא מחומצן. תסיסה אמיתית, של חיידקים ופטריות, יש רק בתה כהה כמו פּוּאֵר.</p></div>
+    <div class="fact"><h3>איפה הכול התחיל</h3><p>השיח גדל בר בדרום-מערב סין ובאזורים הסמוכים לה. לפי האגדה, לפני כ-5,000 שנה נפלו כמה עלים לסיר המים הרותחים של הקיסר שֶׁן-נוֹנְג, והוא אהב את הטעם.</p><p class="note">משם התה הגיע ליפן עם נזירים בודהיסטים, ובמאה ה-19 הבריטים התחילו לגדל אותו בהודו ובסרי לנקה.</p></div>
+    <div class="fact"><h3>שני זנים עיקריים</h3><p>הזן הסיני, עם עלים קטנים, גדל בסין וביפן ומחזיק מעמד בקור. הזן האסאמי, עם עלים גדולים, גדל באסאם שבהודו ונותן תה שחור חזק ומלטי.</p></div>
+    <div class="fact"><h3>כמה קפאין יש בכוס?</h3><p>בכוס תה שחור יש בערך 40 עד 50 מ"ג קפאין, כחצי מכוס קפה. בתה ירוק יש בדרך כלל פחות, ובחליטות צמחים כמעט אף פעם אין.</p></div>
+  </div>
+  <div class="brew">
+    <h3>כמה חם, וכמה זמן</h3>
+    <p class="small">נקודת התחלה בלבד. מים רותחים מדי על תה ירוק יוצאים מרים, וחליטה ארוכה מדי יוצאת עפיצה, עם התחושה המכווצת בפה.</p>
+    <div id="temps"></div>
+    <div class="taxis" aria-hidden="true"><span></span><div><b style="left:0">60°</b><b class="m" style="left:25%">70°</b><b style="left:50%">80°</b><b class="m" style="left:75%">90°</b><b style="left:100%">100°</b></div></div>
+  </div>
+</div></section>
+
+<style>
+.lanes{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}
+@media(min-width:860px){.lanes{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.lane{background:var(--card);border-radius:20px;padding:14px 6px 12px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.lane .cup{width:62px;height:44px}
+.lane .ln{font-family:"Suez One",serif;font-size:20px;margin-top:4px}
+.lane .ox{font-size:13px;color:var(--mut);line-height:1.3;min-height:3.9em;padding:0 2px}
+.steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;position:relative;width:100%}
+.steps::before{content:"";position:absolute;top:22px;bottom:30px;left:50%;border-left:2px dotted rgba(255,255,255,.25)}
+.st{position:relative;display:grid;justify-items:center;width:100%;min-height:58px;padding:4px 2px;border:0;border-radius:12px;background:transparent;font-size:13.5px;font-weight:600;line-height:1.2}
+.st svg,.gi svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;border-radius:50%;background:var(--bg2);color:var(--gold);transition:background .2s,color .2s}
+.st svg{width:28px;height:28px;padding:6px;box-sizing:content-box}
+.st:hover svg{box-shadow:0 0 0 2px var(--gold)}
+.st.on svg{background:var(--gold);color:#2a1702}.st.on span{color:var(--gold)}
+.lane .tn{margin-top:auto;padding-top:8px;font-size:12.5px;color:var(--gold);font-weight:700;line-height:1.3}
+.gloss{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:16px}
+.gi{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:18px;padding:14px 16px;border:2px solid transparent;text-align:start;font-size:15.5px;line-height:1.5;width:100%}
+.gi svg{width:44px;height:44px;padding:9px}
+.gi b{color:var(--gold);font-size:17px}
+.gi .w{display:block;font-size:13.5px;color:var(--mut);margin-top:4px}
+.gi.on{border-color:var(--gold)}
+</style>
+<section class="band" id="process"><div class="wrap">
+  <h2>שש דרכים שבהן עלה הופך לתה</h2>
+  <p class="lead">כל ששת הסוגים מתחילים מאותו עלה ירוק. הקישו על שלב כדי לראות מה קורה בו ובאילו סוגי תה הוא מופיע.</p>
+  <div class="lanes" id="lanes"></div>
+  <div class="gloss" id="gloss"></div>
+  <p class="small" style="margin-top:14px">זו תמונה מפושטת: כל מטע וכל אמן תה עושים את זה קצת אחרת.</p>
+</div></section>
+
+<style>
+.stories{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));margin-top:20px}
+.story{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:6px;border-top:6px solid var(--c)}
+.story .where{color:var(--gold);font-weight:600;font-size:15px}
+.story .fact{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
+.story .orig{font-size:14px;color:var(--mut);margin-top:-2px}
+.story .bw{font-size:14.5px;font-weight:700;color:var(--ink);background:var(--bg2);border-radius:12px;padding:6px 12px;align-self:flex-start}
+.story .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);color:#1a1205;font-family:"Suez One",serif;font-size:15px;margin-inline-end:8px;vertical-align:middle}
+</style>
+
+
+
 
 <style>
 .gl{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:20px}
@@ -322,7 +310,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 .info .pl{color:var(--gold);font-weight:600}
 .gtitle{font-weight:800;margin-top:6px}
 </style>
-<section class="band" id="globe"><div class="wrap">
+<section class="band" id="globe" style="background:var(--bg2)"><div class="wrap">
   <h2>גלובוס המרכיבים</h2>
   <p class="lead">מאיפה מגיע כל מה שבששת הכוסות? בחרו מרכיב והגלובוס יסתובב אליו. אפשר גם לסובב אותו באצבע.</p>
   <div class="gl">
@@ -362,7 +350,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 .pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media(max-width:420px){.mini{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="blend" style="background:var(--bg2)"><div class="wrap">
+<section class="band" id="blend"><div class="wrap">
   <h2>גלגל התערובות</h2>
   <p class="lead">ככה מרכיבים תערובת שעובדת: 3 חלקים של בסיס, 2 חלקים של מאזן וחלק אחד של ניצוץ. הקישו על מרכיב בכל טבעת, הגלגל יסתובב, והמתכון ייכתב לבד.</p>
   <div class="bl">
@@ -400,23 +388,25 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 /* ---------- teas (tasting order) ---------- */
 const R2=(a,b)=>`<bdi dir="ltr">${a}–${b}</bdi>`;
 const TEA={
- paris:{n:"פריז ביום",o:"Paris For You By Day · תה ירוק אורגני",c:"#ef7fa0",bw:`${R2(75,80)}° · ${R2(2,3)} דקות · יש קפאין`},
- rus:{n:"7 פירות הדר",o:"תה שחור אורגני, \"טעם רוסי\"",c:"#f2a93a",bw:`${R2(90,95)}° · ${R2(3,4)} דקות · יש קפאין`},
  blue:{n:"בלו מאונטיין",o:"Blue Mountain · תה שחור",c:"#7f9cf0",bw:`${R2(90,95)}° · 4 דקות · יש קפאין`},
+ rus:{n:"8 פירות הדר",o:"Goût Russe 7 Agrumes · תה שחור אורגני",c:"#f2a93a",bw:`${R2(90,95)}° · ${R2(3,4)} דקות · יש קפאין`},
  lap:{n:"שיאו לפסנג",o:"Xiao Lapsang · תה שחור מעושן, אורגני",c:"#c9bdb1",bw:`95° · ${R2(4,5)} דקות · יש קפאין`},
+ paris:{n:"פריז ביום",o:"Paris For You By Day · תה ירוק אורגני",c:"#ef7fa0",bw:`${R2(75,80)}° · ${R2(2,3)} דקות · יש קפאין`},
  herb:{n:"הרבוריסט 95",o:"L'Herboriste N°95 · חליטת צמחים אורגנית",c:"#a8d05a",bw:`100° · ${R2(5,7)} דקות · בלי קפאין`},
  queen:{n:"גן המלכה",o:"Queen's Garden · חליטת צמחים",c:"#e5674f",bw:`100° · ${R2(5,7)} דקות · בלי קפאין`}
 };
 /* ---------- stories ---------- */
 const ST=[
- ["paris","פריז, צרפת","טיול בוקר בפריז","תה ירוק אורגני עם ורד, פטל וליצ'י. הוא מגיע מבית התה Palais des Thés, שנוסד בפריז ב-1986, ונקרא על שם העיר: יש לו גם אח תאום לשעות הערב, Paris For You By Night. זה התה העדין של הערב, ולכן פותחים בו.","לליצ'י ולוורד יש מולקולת ריח משותפת, \"רוז אוקסייד\", ולכן הם מרגישים כאילו נולדו יחד. הקונדיטור פייר ארמה בנה על אותו שילוב, ורד, ליצ'י ופטל, את העוגה המפורסמת שלו \"איספהאן\"."],
- ["rus","רוסיה, דרך הסמובר","תה בנוסח רוסי","ברוסיה שתו תה מהסמובר כל היום, בכוס זכוכית בתוך מחזיק מתכת, ולרוב עם פרוסת לימון. בצרפת קוראים לתה שחור עם הדרים \"טעם רוסי\", בהשראת המסורת הזו. בכוס הזו יש לא פרוסה אחת, אלא שבעה פירות הדר.","כוסות הזכוכית של התה הרוסי, עם המחזיקים מהמתכת, הן קרובות רחוקות של כוסות התה בחנוכייה שבראש הדף."],
- ["blue","בלעדי לבית התה","מתוק כמו קינוח","תה שחור עם דבש, לבנדר, אוכמניות, תות וריבס. התערובת נמכרת רק אצל Palais des Thés, והיא מהאהובות שלהם. התות והריבס נותנים לה צד פירותי וחמצמץ, והלבנדר מוסיף נגיעה פרחונית.","הריבס הוא בעצם ירק, גבעול של צמח. אבל ב-1947 בית משפט בניו יורק קבע שלצורכי מכס הוא פרי, כי כמעט תמיד מבשלים אותו עם סוכר כמו פרי."],
- ["lap","הרי ווּאִי, סין","המפתיע של הערב","לפי האגדה, בתקופת שושלת צ'ינג עברו חיילים באזור הרי ווּאִי ועצרו במפעל תה. העבודה התעכבה, ואנשי המפעל מיהרו לייבש את העלים מעל אש של עצי אורן כדי לא להפסיד את היבול. התה יצא מעושן, ודווקא באירופה הוא הפך ללהיט. הגרסה שלנו מעושנת בעדינות, עם נגיעות של דבש ושעווה.","\"שיאו\" בסינית פירושו \"קטן\". בסין קוראים לתה הזה ג'נג-שאן שיאו-ג'ונג, \"הזן הקטן מההר האמיתי\". יש מי שמתאהבים בו מהלגימה הראשונה, ויש מי שאומרים שהוא מזכיר מדורה."],
- ["herb","מהמטבח של דרום-מזרח אסיה","אנרגיה, בלי קפאין","חליטה אורגנית של למון גראס, ג'ינג'ר וגזר, מסדרת L'Herboriste של בית התה. אין בה אף עלה תה, ולכן גם אין בה קפאין. הלמון גראס נותן ריח לימוני ורענן, הג'ינג'ר חום נעים בגרון, והגזר מתיקות עדינה. אחרי הלפסנג, זו הכוס שמנקה את הפה.","הגזר הכתום שאנחנו מכירים פותח בהולנד בערך במאה ה-17. לפני כן גזר היה בעיקר סגול או צהוב."],
+ ["blue","בהשראת סופגניית תות","סופגנייה בכוס","תה שחור עם דבש, לבנדר, אוכמניות, תות וריבס, שנמכר רק אצל Palais des Thés. הערב הוא הסופגנייה שלנו: התות והריבס הם הריבה, מתוקה וחמצמצה, והדבש הוא המתיקות של הבצק. איתו פותחים את הערב, בחושך של תה שחור.","השם \"סופגנייה\" בא מהשורש ס.פ.ג, ו\"ספוגנין\" מוזכרים כבר במשנה. ומתכון לסופגנייה עם ריבה מופיע בספר בישול מנירנברג משנת 1485."],
+ ["rus","בהשראת החנוכייה","שמונה נרות, שמונה פירות הדר","ברוסיה שתו תה מהסמובר כל היום, בכוס זכוכית ולרוב עם פרוסת לימון. בצרפת קוראים לתה שחור עם הדרים \"טעם רוסי\", בהשראת המסורת הזו. על האריזה כתוב 7 פירות הדר, אבל הערב הוא מקבל שם של חנוכה: 8, כמו נרות החנוכייה. נסו לזהות כמה פירות הדר אתם מרגישים בכוס.","למחזיק המתכת של כוס התה הרוסית יש שם משלו: פּוֹדְסְטָקָנִיק, \"מה שמתחת לכוס\". ברכבות של רוסיה מגישים בו תה עד היום."],
+ ["lap","הרי ווּאִי, סין","המפתיע של הערב","לפי האגדה, בתקופת שושלת צ'ינג עברו חיילים באזור הרי ווּאִי ועצרו במפעל תה. העבודה התעכבה, ואנשי המפעל מיהרו לייבש את העלים מעל אש של עצי אורן כדי לא להפסיד את היבול. התה יצא מעושן, ודווקא באירופה הוא הפך ללהיט. הגרסה שלנו מעושנת בעדינות, עם נגיעות של דבש ושעווה. זה התה השחור האחרון של הערב.","\"שיאו\" בסינית פירושו \"קטן\". בסין קוראים לתה הזה ג'נג-שאן שיאו-ג'ונג, \"הזן הקטן מההר האמיתי\". יש מי שמתאהבים בו מהלגימה הראשונה, ויש מי שאומרים שהוא מזכיר מדורה."],
+ ["paris","פריז, צרפת","טיול בוקר בפריז","תה ירוק אורגני עם ורד, פטל וליצ'י. הוא מגיע מבית התה Palais des Thés, שנוסד בפריז ב-1986, ונקרא על שם העיר: יש לו גם אח תאום לשעות הערב, Paris For You By Night. אחרי שלושה תה שחורים, כאן נכנס האור: תה ירוק, עדין ופרחוני.","לליצ'י ולוורד יש מולקולת ריח משותפת, \"רוז אוקסייד\", ולכן הם מרגישים כאילו נולדו יחד. הקונדיטור פייר ארמה בנה על אותו שילוב, ורד, ליצ'י ופטל, את העוגה המפורסמת שלו \"איספהאן\"."],
+ ["herb","מהמטבח של דרום-מזרח אסיה","אנרגיה, בלי קפאין","חליטה אורגנית של למון גראס, ג'ינג'ר וגזר, מסדרת L'Herboriste של בית התה. אין בה אף עלה תה, ולכן גם אין בה קפאין. הלמון גראס נותן ריח לימוני ורענן, הג'ינג'ר חום נעים בגרון, והגזר מתיקות עדינה. מכאן והלאה כבר אין קפאין, וזו הכוס שמנקה את הפה.","הגזר הכתום שאנחנו מכירים פותח בהולנד בערך במאה ה-17. לפני כן גזר היה בעיקר סגול או צהוב."],
  ["queen","גן של ילדות","קינוח בכוס","חליטת צמחים עם שקדים מסוכרים, תפוח וקינמון, שמזכירה דוכן ממתקים ביריד. אין בה קפאין, ולכן היא סוגרת את הערב, ליד הסופגניות.","השקד הוא הראשון לפרוח בארץ, בסביבות ט\"ו בשבט. אז גם באמצע החורף, יש בכוס הזו הבטחה קטנה לאביב."]
 ];
-$('storyList').innerHTML=ST.map(([k,w,t,s,f],i)=>`<article class="story" style="--c:${TEA[k].c}"><span class="where">${w}</span><h3><span class="no">${i+1}</span>${TEA[k].n}</h3><p class="orig">${TEA[k].o}</p><p><b>${t}.</b> ${s}</p><span class="bw">${TEA[k].bw}</span><p class="fact">${f}</p></article>`).join('');
+/* the journal shows each story on that tea's own page */
+window.__ST={};
+ST.forEach(([k,w,t,s,f],i)=>{window.__ST[k]=`<article class="story" style="--c:${TEA[k].c}"><span class="where">${w}</span><h3><span class="no">${i+1}</span>${TEA[k].n}</h3><p class="orig">${TEA[k].o}</p><p><b>${t}.</b> ${s}</p><span class="bw">${TEA[k].bw}</span><p class="fact">${f}</p></article>`;});
 
 /* ---------- conversation cards ---------- */
 const CATS=[
@@ -471,11 +461,11 @@ catChips();deal();
 /* ---------- globe ---------- */
 const PINS=[
  ["t","שיאו לפסנג",27.7,118.0,"הרי ווּאִי, פוג'יאן, סין","מקום הולדתו של הלפסנג, שמיובש מעל אש של עצי אורן. לפי המסורת, כאן נולד התה השחור."],
- ["t","תה שחור",25.0,101.5,"יונאן, סין","שיח התה (Camellia sinensis) מגיע במקור מדרום-מערב סין. על תה שחור בנויים 7 פירות הדר ובלו מאונטיין."],
+ ["t","תה שחור",25.0,101.5,"יונאן, סין","שיח התה (Camellia sinensis) מגיע במקור מדרום-מערב סין. על תה שחור בנויים בלו מאונטיין ו-8 פירות הדר."],
  ["t","תה ירוק",30.2,120.1,"ג'ה-ג'יאנג, סין","סין מייצרת את רוב התה הירוק בעולם, ועלים ירוקים הם הבסיס של פריז ביום. ירוק נשאר ירוק כי מחממים את העלים מיד אחרי הקטיף."],
  ["i","ורד",33.98,51.43,"קאשאן, איראן","באזור קאשאן מגדלים ורד דמשקאי, ועורכים פסטיבל שנתי של זיקוק מי ורדים. בפריז ביום."],
  ["i","ליצ'י",23.1,113.3,"דרום סין","הליצ'י מקורו בדרום סין. לפי הסיפור, קיסר משושלת טאנג שלח פרשים להביא ליצ'י טרי לאהובתו, יאנג גוייפיי. בפריז ביום."],
- ["i","פירות הדר",23.5,110.0,"דרום סין","פירות ההדר מגיעים במקור מדרום-מזרח אסיה ומדרום סין. בארץ התפרסם בעולם כולו \"תפוז יפו\" (שמוטי). שבעה מהם ב-7 פירות הדר."],
+ ["i","פירות הדר",23.5,110.0,"דרום סין","פירות ההדר מגיעים במקור מדרום-מזרח אסיה ומדרום סין. בארץ התפרסם בעולם כולו \"תפוז יפו\" (שמוטי). ב-8 פירות הדר יש שבעה מהם, והשמיני הוא בשביל החנוכייה."],
  ["i","לבנדר",43.9,5.8,"פרובנס, צרפת","הלבנדר מקורו באגן הים התיכון, ושדות הלבנדר של פרובנס פורחים בסגול בתחילת הקיץ. בבלו מאונטיין."],
  ["i","אוכמניות",45.3,-69.0,"מיין, ארצות הברית","האוכמנית הכחולה היא פרי צפון אמריקני, ומדינת מיין היא מהמגדלות הגדולות של אוכמניות בר. בבלו מאונטיין."],
  ["i","תות שדה",48.2,-3.0,"בריטני, צרפת","התות הגדול שאנחנו מכירים נולד בצרפת במאה ה-18, מהכלאה של תות פראי מצ'ילה עם תות מצפון אמריקה. בבלו מאונטיין."],
@@ -575,7 +565,7 @@ const LANES=[["לבן","#efe2b0","חמצון קל, כמעט בלי עיבוד",[
  ["צהוב","#f0cf5e","קיבוע, ואז \"הזעה\" איטית",["pluck","fix","roll","yellow","dry"]],
  ["ירוק","#b5d465","כמעט בלי חמצון",["pluck","wither|נבילה קצרה","fix","roll","dry"],"הערב: פריז ביום"],
  ["אולונג","#e39a35","חמצון חלקי, בין 10% ל-80%",["pluck","wither","toss","fix","roll","dry"]],
- ["שחור","#b0341f","חמצון מלא",["pluck","wither","roll","oxidize","dry"],"הערב: 7 פירות הדר, בלו מאונטיין ושיאו לפסנג"],
+ ["שחור","#b0341f","חמצון מלא",["pluck","wither","roll","oxidize","dry"],"הערב: בלו מאונטיין, 8 פירות הדר ושיאו לפסנג"],
  ["כהה","#5a2c16","תסיסה של חיידקים ופטריות",["pluck","fix","roll","ferment","dry"]]];
 const cup=c=>`<svg class="cup" viewBox="0 0 62 44" aria-hidden="true"><path d="M24 7c-2-2 2-3 0-5M31 7c-2-2 2-3 0-5M38 7c-2-2 2-3 0-5" stroke="#c9cfea" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".6"/><path d="M5 13h52l-4 17.5a12 12 0 0 1-11.7 9.3H20.7A12 12 0 0 1 9 30.5z" fill="${c}" stroke="#f8f2e7" stroke-width="2" stroke-linejoin="round"/><ellipse cx="31" cy="13" rx="26" ry="5" fill="${c}" stroke="#f8f2e7" stroke-width="2"/><ellipse cx="31" cy="13" rx="19" ry="2.4" fill="#fff" opacity=".22"/></svg>`;
 $('lanes').innerHTML=LANES.map(([n,c,ox,steps,tn])=>`<div class="lane">${cup(c)}<div class="ln">${n}</div><div class="ox">${ox}</div><ol class="steps" aria-label="השלבים של תה ${n}">${steps.map(s=>{const [k,l]=s.split('|');return `<li><button class="st" data-s="${k}" aria-pressed="false">${svg(k)}<span>${l||GL[k][0]}</span></button></li>`}).join('')}</ol>${tn?`<div class="tn">${tn}</div>`:''}</div>`).join('');
@@ -646,10 +636,10 @@ const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n
 /* ---------- tasting journal ---------- */
 const AX=["מתוק","מר","חמוץ","פירותי","פרחוני","תבליני","מעושן","עשבי ורענן"];
 const TEAS=[
- {k:"paris",n:"פריז ביום",d:"פריז ביום",c:"#ef7fa0",ref:[2,1,1,4,5,0,0,2]},
- {k:"rus",n:"7 פירות הדר",d:"תה 7 פירות ההדר",c:"#f2a93a",ref:[1,3,3,4,0,0,0,1]},
  {k:"blue",n:"בלו מאונטיין",d:"הבלו מאונטיין",c:"#7f9cf0",ref:[3,2,2,5,3,0,0,0]},
+ {k:"rus",n:"8 פירות הדר",d:"תה 8 פירות ההדר",c:"#f2a93a",ref:[1,3,3,4,0,0,0,1]},
  {k:"lap",n:"שיאו לפסנג",d:"השיאו לפסנג",c:"#c9bdb1",ref:[2,2,0,1,0,1,4,0]},
+ {k:"paris",n:"פריז ביום",d:"פריז ביום",c:"#ef7fa0",ref:[2,1,1,4,5,0,0,2]},
  {k:"herb",n:"הרבוריסט 95",d:"ההרבוריסט 95",c:"#a8d05a",ref:[2,0,1,0,0,4,0,5]},
  {k:"queen",n:"גן המלכה",d:"גן המלכה",c:"#e5674f",ref:[4,0,1,3,0,3,0,0]},
  {k:"mine",n:"",c:"#c59cf0",ref:null}];
@@ -664,7 +654,7 @@ const LOOK={"מתוק":"רויבוס, או חליטות עם שקדים, וני�
 const blank=()=>({p:[0,0,0,0,0,0,0,0],col:-1,clr:-1,ai:0,at:[],body:-1,tex:[],ast:-1,fin:-1,r:0,notes:""});
 let J=st.get('teaJournal',{});if(!J||typeof J!=='object')J={};
 TEAS.forEach(t=>{const e=Object.assign(blank(),J[t.k]||{});if(!Array.isArray(e.p)||e.p.length!==8)e.p=blank().p;if(!Array.isArray(e.at))e.at=[];if(!Array.isArray(e.tex))e.tex=[];if(typeof e.notes!=='string')e.notes='';J[t.k]=e;});
-let cur=st.get('teaJournalCur','paris');if(!TEAS.some(t=>t.k===cur))cur='paris';
+let cur=st.get('teaJournalCur','blue');if(!TEAS.some(t=>t.k===cur))cur='blue';
 let showRef=false;
 const save=()=>st.set('teaJournal',J);
 const T=()=>TEAS.find(t=>t.k===cur);
@@ -711,8 +701,21 @@ function syncSl(){J[cur].p.forEach((v,i)=>{$('js'+i).value=v;$('jo'+i).textConte
 $('jsl').addEventListener('input',ev=>{const i=+ev.target.id.slice(2);if(!(i>=0&&i<8))return;J[cur].p[i]=+ev.target.value;$('jo'+i).textContent=J[cur].p[i];save();drawMain();drawCmp();tabs();});
 
 /* tabs */
-function tabs(){$('jtabs').innerHTML=TEAS.map(t=>`<button class="jtab" role="tab" id="jt-${t.k}" aria-controls="jpanel" aria-selected="${t.k===cur}" data-k="${t.k}" style="--c:${t.c}">${esc(tname(t))}${has(J[t.k])?'<span class="ok" aria-label="יש רשומות">✓</span>':''}</button>`).join('');}
+function tabs(){$('jtabs').innerHTML=TEAS.map((t,i)=>`<button class="jtab" role="tab" id="jt-${t.k}" aria-controls="jpanel" aria-selected="${t.k===cur}" data-k="${t.k}" style="--c:${t.c}"><span class="n">${t.k==='mine'?'✦':i+1}</span>${esc(tname(t))}${has(J[t.k])?'<span class="ok" aria-label="יש רשומות">✓</span>':''}</button>`).join('');}
 $('jtabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b||b.dataset.k===cur)return;cur=b.dataset.k;st.set('teaJournalCur',cur);render();const nb=$('jt-'+cur);if(nb)nb.focus();});
+
+/* the tea's own page: story on top, then prev/next */
+function story(){const t=T();
+  $('jstory').innerHTML=t.k==='mine'
+    ?`<article class="story" style="--c:${t.c}"><span class="where">מגלגל התערובות</span><h3><span class="no">✦</span>${esc(tname(t))}</h3><p>התערובת שהרכבתם בגלגל התערובות, בסוף הדף. חלטו אותה ורשמו כאן איך יצאה.</p><a class="bw" href="#blend" style="text-decoration:none">לגלגל התערובות</a></article>`
+    :((window.__ST||{})[t.k]||'');}
+function navs(){const i=TEAS.findIndex(t=>t.k===cur),p=TEAS[i-1],n=TEAS[i+1];
+  $('jprev').style.visibility=p?'visible':'hidden';$('jprev').textContent=p?`→ ${tname(p)}`:'';
+  $('jnext').textContent=n?`הבא: ${tname(n)} ←`:'לסיכום של כל התה ←';}
+function go(k){cur=k;st.set('teaJournalCur',cur);render();$('jtabs').scrollIntoView({block:'start'});}
+$('jprev').onclick=()=>{const i=TEAS.findIndex(t=>t.k===cur);if(i>0)go(TEAS[i-1].k);};
+$('jnext').onclick=()=>{const i=TEAS.findIndex(t=>t.k===cur);if(i<TEAS.length-1)go(TEAS[i+1].k);else $('jsum').scrollIntoView({block:'start'});};
+document.addEventListener('opentea',e=>{if(TEAS.some(t=>t.k===e.detail)){cur=e.detail;st.set('teaJournalCur',cur);render();}});
 
 /* tasting form */
 function form(){
@@ -806,8 +809,8 @@ $('jclear').onclick=()=>{const b=$('jclear');
   if(!armed){armed=true;b.textContent='בטוחים? הקישו שוב';clearTimeout(at0);at0=setTimeout(()=>{armed=false;b.textContent='ניקוי הדף של התה הזה';},3000);return;}
   armed=false;clearTimeout(at0);b.textContent='ניקוי הדף של התה הזה';J[cur]=blank();save();render();msg('הדף של התה הזה נוקה.');};
 
-function render(){tabs();form();paintForm();syncSl();refUI();drawMain();drawCmp();}
-document.addEventListener('blendchange',()=>{tabs();refUI();if(cur==='mine'){drawMain();const h=$('jform').querySelector('h3');if(h)h.textContent=tname(T())+': רשמי טעימה';}drawCmp();});
+function render(){tabs();story();form();paintForm();syncSl();refUI();drawMain();drawCmp();navs();}
+document.addEventListener('blendchange',()=>{tabs();refUI();navs();if(cur==='mine'){drawMain();story();const h=$('jform').querySelector('h3');if(h)h.textContent=tname(T())+': רשמי טעימה';}drawCmp();});
 render();
 }
 </script>
